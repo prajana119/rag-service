@@ -1,0 +1,29 @@
+{"id": 1, "question": "How many days of annual leave do I get per year?", "expected_source": "leave_policy.md", "expected_keywords": ["24"], "expected_answer": "24 days of paid annual leave per calendar year"}
+{"id": 2, "question": "How many unused leave days can I carry over to next year?", "expected_source": "leave_policy.md", "expected_keywords": ["10"], "expected_answer": "Up to 10 days"}
+{"id": 3, "question": "When do I need a medical certificate for sick leave?", "expected_source": "leave_policy.md", "expected_keywords": ["2 consecutive"], "expected_answer": "When sick leave lasts more than 2 consecutive days"}
+{"id": 4, "question": "How long is paid maternity leave?", "expected_source": "leave_policy.md", "expected_keywords": ["26 weeks"], "expected_answer": "26 weeks"}
+{"id": 5, "question": "How many days of bereavement leave are given?", "expected_source": "leave_policy.md", "expected_keywords": ["5 days"], "expected_answer": "5 days of paid bereavement leave"}
+{"id": 6, "question": "How far in advance must I request more than 3 days of leave?", "expected_source": "leave_policy.md", "expected_keywords": ["5 working days"], "expected_answer": "At least 5 working days in advance through the HR portal"}
+{"id": 7, "question": "Within how many days must I submit an expense claim?", "expected_source": "expense_policy.md", "expected_keywords": ["30 days"], "expected_answer": "Within 30 days of the expense date"}
+{"id": 8, "question": "Above what amount are receipts required for expenses?", "expected_source": "expense_policy.md", "expected_keywords": ["$25"], "expected_answer": "Receipts are required for every expense over $25"}
+{"id": 9, "question": "Who approves expense claims above $1,000?", "expected_source": "expense_policy.md", "expected_keywords": ["director"], "expected_answer": "A director must approve claims above $1,000"}
+{"id": 10, "question": "What is the hotel cost limit per night?", "expected_source": "expense_policy.md", "expected_keywords": ["$200"], "expected_answer": "$200 per night"}
+{"id": 11, "question": "When can I fly business class?", "expected_source": "expense_policy.md", "expected_keywords": ["6 hours", "VP"], "expected_answer": "On flights longer than 6 hours with VP approval"}
+{"id": 12, "question": "What is the meal allowance for international travel?", "expected_source": "expense_policy.md", "expected_keywords": ["$90"], "expected_answer": "$90 per day"}
+{"id": 13, "question": "Which days of the week am I expected in the office?", "expected_source": "remote_work_policy.md", "expected_keywords": ["Tuesday"], "expected_answer": "Tuesday, Wednesday and Thursday"}
+{"id": 14, "question": "What are the core working hours?", "expected_source": "remote_work_policy.md", "expected_keywords": ["10:00"], "expected_answer": "10:00 to 16:00 local time"}
+{"id": 15, "question": "How long can I work remotely from another country?", "expected_source": "remote_work_policy.md", "expected_keywords": ["30 days"], "expected_answer": "Up to 30 days per calendar year with manager approval"}
+{"id": 16, "question": "How much is the home office stipend?", "expected_source": "remote_work_policy.md", "expected_keywords": ["$500"], "expected_answer": "A one-time $500 stipend"}
+{"id": 17, "question": "What is the minimum password length?", "expected_source": "security_policy.md", "expected_keywords": ["14"], "expected_answer": "At least 14 characters"}
+{"id": 18, "question": "How quickly must I report a security incident?", "expected_source": "security_policy.md", "expected_keywords": ["1 hour"], "expected_answer": "Within 1 hour"}
+{"id": 19, "question": "Is multi-factor authentication required for company accounts?", "expected_source": "security_policy.md", "expected_keywords": ["mandatory"], "expected_answer": "Yes, MFA is mandatory for all company accounts"}
+{"id": 20, "question": "Are personal USB drives allowed on company laptops?", "expected_source": "security_policy.md", "expected_keywords": ["not allowed"], "expected_answer": "No, personal USB storage devices are not allowed"}
+{"id": 21, "question": "When does orientation start on my first day?", "expected_source": "onboarding_guide.md", "expected_keywords": ["9:30"], "expected_answer": "9:30"}
+{"id": 22, "question": "How long is the probation period?", "expected_source": "onboarding_guide.md", "expected_keywords": ["3 months"], "expected_answer": "3 months"}
+{"id": 23, "question": "What value of gift from a vendor must be reported?", "expected_source": "code_of_conduct.md", "expected_keywords": ["$50"], "expected_answer": "Gifts worth more than $50"}
+{"id": 24, "question": "What is the phone number of the Ethics Line?", "expected_source": "code_of_conduct.md", "expected_keywords": ["1-800-555-0142"], "expected_answer": "1-800-555-0142"}
+{"id": 25, "question": "What is the stock option vesting schedule?", "expected_source": null, "expected_keywords": [], "expected_answer": null}
+{"id": 26, "question": "What is the dress code for client meetings?", "expected_source": null, "expected_keywords": [], "expected_answer": null}
+{"id": 27, "question": "Who is the current CEO of the company?", "expected_source": null, "expected_keywords": [], "expected_answer": null}
+{"id": 28, "question": "How much is the annual performance bonus?", "expected_source": null, "expected_keywords": [], "expected_answer": null}
+{"id": 29, "question": "Does the company offer a gym membership?", "expected_source": null, "expected_keywords": [], "expected_answer": null}

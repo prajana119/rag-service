@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy Q&amp;A</title>
+<style>
+  :root { --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --brand:#2563eb; --bg:#f3f4f6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, Segoe UI, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#111827; color:#fff; padding:18px 24px; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:2px 0 0; color:#9ca3af; font-size:13px; }
+  main { max-width:900px; margin:24px auto; padding:0 16px; display:grid; gap:20px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px; }
+  h2 { margin:0 0 4px; font-size:16px; }
+  .hint { color:var(--muted); font-size:13px; margin:0 0 14px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  button { background:var(--brand); color:#fff; border:0; padding:9px 16px; border-radius:7px; font-size:14px; cursor:pointer; }
+  button.secondary { background:#fff; color:var(--ink); border:1px solid #d1d5db; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  textarea { width:100%; min-height:72px; padding:10px; border:1px solid #d1d5db; border-radius:7px; font:inherit; resize:vertical; }
+  input[type=number] { width:70px; padding:7px; border:1px solid #d1d5db; border-radius:7px; }
+  .sgroup { margin:0 0 10px; }
+  .sgroup .fname { font-size:12px; color:var(--muted); margin-bottom:4px; }
+  button.chip { background:#f5f3ff; color:#5b21b6; border:1px solid #ddd6fe; margin:0 6px 6px 0; padding:6px 12px; border-radius:999px; font-size:13px; text-align:left; }
+  button.chip:hover { background:#ede9fe; }
+  ul.docs { margin:14px 0 0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:6px; }
+  ul.docs li { background:#eff6ff; color:#1d4ed8; padding:3px 4px 3px 10px; border-radius:999px; font-size:13px; display:flex; align-items:center; gap:4px; }
+  button.del { background:transparent; color:#6b7280; padding:0 8px; font-size:16px; line-height:1.2; border-radius:999px; }
+  button.del:hover { background:#fee2e2; color:#b91c1c; }
+  .status { margin-top:12px; font-size:13px; min-height:18px; }
+  .status.ok { color:#047857; } .status.err { color:#b91c1c; }
+  .answer { margin-top:16px; padding:14px; border-radius:8px; background:#f0fdf4; border:1px solid #bbf7d0; white-space:pre-wrap; }
+  .answer.abstained { background:#fffbeb; border-color:#fde68a; }
+  .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; margin-bottom:6px; background:#dcfce7; color:#166534; }
+  .abstained .badge { background:#fef3c7; color:#92400e; }
+  .source { margin-top:10px; border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:#fafafa; }
+  .source b { font-size:13px; }
+  .source .score { color:var(--muted); font-size:12px; float:right; }
+  .source p { margin:6px 0 0; font-size:13px; color:#374151; white-space:pre-wrap; }
+  .meta { color:var(--muted); font-size:12px; margin-top:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Policy Q&amp;A</h1>
+  <p>Upload documents, ingest them, then ask questions. Answers cite their sources.</p>
+</header>
+<main>
+
+  <section>
+    <h2>1. Upload a document</h2>
+    <p class="hint">Files are converted to Markdown automatically. Supported: PDF, Word (.docx), PowerPoint (.pptx),
+      Excel (.xlsx), HTML, EPUB, CSV, JSON, XML, YAML, Markdown and plain text. Up to 10&nbsp;MB each.
+      Scanned PDFs and images can't be read (no OCR).</p>
+    <div class="row">
+      <input type="file" id="file" multiple>
+      <button id="uploadBtn">Upload</button>
+      <label class="hint" style="margin:0"><input type="checkbox" id="autoIngest" checked> Make searchable right away</label>
+    </div>
+    <div class="status" id="uploadStatus"></div>
+  </section>
+
+  <section>
+    <h2>2. Ingest</h2>
+    <p class="hint">Reads every document below and makes it searchable. Click this after uploading.</p>
+    <div class="row">
+      <button id="ingestBtn">Ingest documents</button>
+      <button id="refreshBtn" class="secondary">Refresh list</button>
+      <span id="chunkCount" class="hint" style="margin:0"></span>
+    </div>
+    <ul class="docs" id="docList"></ul>
+    <div class="status" id="ingestStatus"></div>
+  </section>
+
+  <section>
+    <h2>3. Ask a question</h2>
+    <p class="hint">Answers come only from the ingested documents. If they don't contain the answer you'll get "I don't know".</p>
+    <div id="suggestBox" style="display:none">
+      <div class="meta" style="margin:0 0 6px">Suggested questions (click one to ask it)</div>
+      <div id="suggestions"></div>
+    </div>
+    <textarea id="question" placeholder="e.g. How long is the probation period?"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="askBtn">Ask</button>
+      <label class="hint" style="margin:0">Passages to search
+        <input type="number" id="topk" min="1" max="10" value="4"></label>
+    </div>
+    <div class="status" id="askStatus"></div>
+    <div id="result"></div>
+  </section>
+
+</main>
+<script>
+const $ = id => document.getElementById(id);
+
+function setStatus(el, msg, ok) {
+  el.textContent = msg;
+  el.className = "status " + (ok ? "ok" : "err");
+}
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  let data = {};
+  try { data = await res.json(); } catch (_) {}
+  if (!res.ok) throw new Error(data.error || ("Request failed (" + res.status + ")"));
+  return data;
+}
+
+async function refreshDocs() {
+  try {
+    const d = await api("/api/documents");
+    $("docList").replaceChildren(...d.documents.map(n => {
+      const li = document.createElement("li");
+      const label = document.createElement("span"); label.textContent = n;
+      const del = document.createElement("button");
+      del.className = "del"; del.textContent = "×";
+      del.title = "Delete " + n + " permanently";
+      del.setAttribute("aria-label", "Delete " + n);
+      del.onclick = () => deleteDoc(n);
+      li.append(label, del);
+      return li;
+    }));
+    $("chunkCount").textContent = d.chunks + " searchable passages indexed";
+  } catch (e) { setStatus($("ingestStatus"), e.message, false); }
+  loadSuggestions();
+}
+
+async function loadSuggestions() {
+  try {
+    const d = await api("/api/suggestions?n=3");
+    const groups = d.suggestions.filter(g => g.questions.length);
+    $("suggestBox").style.display = groups.length ? "block" : "none";
+    $("suggestions").replaceChildren(...groups.map(g => {
+      const wrap = document.createElement("div"); wrap.className = "sgroup";
+      const name = document.createElement("div"); name.className = "fname"; name.textContent = g.file;
+      wrap.append(name);
+      g.questions.forEach(q => {
+        const b = document.createElement("button");
+        b.className = "chip"; b.textContent = q;
+        b.onclick = () => { $("question").value = q; $("askBtn").click(); };
+        wrap.append(b);
+      });
+      return wrap;
+    }));
+  } catch (_) { $("suggestBox").style.display = "none"; }
+}
+
+async function deleteDoc(name) {
+  if (!confirm("Permanently delete \"" + name + "\"?\n\nThe file is removed from disk and its passages from the search index. This cannot be undone.")) return;
+  try {
+    const d = await api("/api/documents/" + encodeURIComponent(name), { method: "DELETE" });
+    setStatus($("ingestStatus"), "Deleted " + d.deleted + " (" + d.chunks_removed + " passages removed).", true);
+    refreshDocs();
+  } catch (e) { setStatus($("ingestStatus"), e.message, false); }
+}
+
+$("uploadBtn").onclick = async () => {
+  const files = Array.from($("file").files);
+  if (!files.length) return setStatus($("uploadStatus"), "Choose a file first.", false);
+  $("uploadBtn").disabled = true;
+  const lines = []; let anyFailed = false;
+  for (const f of files) {
+    setStatus($("uploadStatus"), "Converting " + f.name + "...", true);
+    const form = new FormData();
+    form.append("file", f);
+    form.append("ingest", $("autoIngest").checked ? "1" : "0");
+    try {
+      const d = await api("/api/upload", { method: "POST", body: form });
+      const from = d.converted_from ? " (converted from " + d.converted_from + ")" : "";
+      lines.push("✓ " + d.saved + from + " — " + d.characters + " characters. " + d.note);
+    } catch (e) { anyFailed = true; lines.push("✗ " + f.name + ": " + e.message); }
+  }
+  $("uploadStatus").style.whiteSpace = "pre-line";
+  setStatus($("uploadStatus"), lines.join("\n"), !anyFailed);
+  $("file").value = "";
+  refreshDocs();
+  $("uploadBtn").disabled = false;
+};
+
+$("ingestBtn").onclick = async () => {
+  $("ingestBtn").disabled = true;
+  setStatus($("ingestStatus"), "Ingesting...", true);
+  try {
+    const d = await api("/api/ingest", { method: "POST" });
+    setStatus($("ingestStatus"), "Done: " + d.documents + " documents, " + d.chunks + " passages.", true);
+    refreshDocs();
+  } catch (e) { setStatus($("ingestStatus"), e.message, false); }
+  $("ingestBtn").disabled = false;
+};
+
+$("refreshBtn").onclick = refreshDocs;
+
+$("askBtn").onclick = async () => {
+  const q = $("question").value.trim();
+  if (!q) return setStatus($("askStatus"), "Type a question first.", false);
+  $("askBtn").disabled = true;
+  $("result").replaceChildren();
+  setStatus($("askStatus"), "Thinking...", true);
+  try {
+    const d = await api("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q, top_k: parseInt($("topk").value, 10) || null }),
+    });
+    $("askStatus").textContent = "";
+    render(d);
+  } catch (e) { setStatus($("askStatus"), e.message, false); }
+  $("askBtn").disabled = false;
+};
+
+$("question").addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("askBtn").click();
+});
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function render(d) {
+  const box = el("div", "answer" + (d.abstained ? " abstained" : ""));
+  box.append(el("div", "badge", d.abstained ? "Not found in documents" : "Answer"));
+  box.append(el("div", "", d.answer));
+  const wrap = el("div");
+  wrap.append(box);
+  if (d.sources.length) {
+    wrap.append(el("div", "meta", "Sources"));
+    d.sources.forEach(s => {
+      const c = el("div", "source");
+      const head = el("div");
+      head.append(el("b", "", s.file + " — " + s.section), el("span", "score", "similarity " + s.score));
+      c.append(head, el("p", "", s.passage));
+      wrap.append(c);
+    });
+  }
+  wrap.append(el("div", "meta", "answered in " + d.latency_ms + " ms"));
+  $("result").replaceChildren(wrap);
+}
+
+refreshDocs();
+</script>
+</body>
+</html>
