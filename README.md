@@ -21,7 +21,7 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -r requirements.txt
 pytest -q                      # 67 tests
 python -m evals.run_eval       # quality gate (exits 1 on regression)
-uvicorn app.main:app --reload  # JSON API + Swagger docs at http://localhost:8000/docs
+uvicorn app.main:app --reload  # JSON API + Swagger docs at http://localhost:8000/docs (8001 when run through Docker Compose)
 python -m app.web              # web UI at http://localhost:5000
 curl -X POST localhost:8000/ask -H 'content-type: application/json' \
      -d '{"question": "When can I fly business class?"}'
@@ -34,7 +34,8 @@ answerer (`PROVIDER=fake`, `STORE=memory`), so tests and CI are free and reprodu
 cp .env.example .env     # set PROVIDER=openai and OPENAI_API_KEY
 docker compose up --build
 ```
-Compose starts `pgvector/pgvector:pg16` and the API (`STORE=pgvector`); documents are
+Compose starts `pgvector/pgvector:pg16` (host port 5433) and the API (host port **8001**, docs at
+http://localhost:8001/docs; `STORE=pgvector`, indexing `data/sample_policies`); documents are
 ingested on first start, or call `POST /ingest`. Re-ingesting is idempotent (chunk ids are content hashes).
 
 ## Web UI (Flask)

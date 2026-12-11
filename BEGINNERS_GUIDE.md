@@ -64,7 +64,8 @@ rag-service/
 │   ├── models.py        <- tiny definitions of "Chunk" and "ScoredChunk"
 │   ├── config.py        <- the settings panel
 │   └── logging_conf.py  <- the diary: records what happened
-├── data/policies/       <- the 6 sample policy documents (plain text files)
+├── data/sample_policies/ <- the 6 sample policy documents (plain text files)
+├── data/policies/       <- your own uploads (created when you upload)
 ├── evals/               <- the exam: checks how good the answers are
 ├── tests/               <- automatic checks that nothing is broken
 ├── Dockerfile, docker-compose.yml   <- packaging for running on any computer
@@ -77,7 +78,7 @@ rag-service/
 
 ## 4. Each file explained
 
-### `data/policies/*.md`: the knowledge
+### `data/sample_policies/*.md`: the knowledge
 Six short documents (leave, expenses, remote work, security, onboarding, code of conduct). `.md` means "Markdown", a plain text file where `#` marks headings and `-` marks bullet points. You can open them in Notepad. **If you want the service to know about something new, add a `.md` file here.**
 
 ### `app/models.py`: the labels

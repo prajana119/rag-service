@@ -208,8 +208,12 @@ class OpenAILLM:
 
 def build_providers(settings: Settings) -> Tuple[Embedder, LLM]:
     if settings.provider == "openai":
-        if not settings.openai_api_key:
-            raise RuntimeError("PROVIDER=openai requires OPENAI_API_KEY")
+        key = settings.openai_api_key.strip()
+        if not key or key.upper().startswith(("SK-REPLACE", "YOUR", "SK-XXX")):
+            raise RuntimeError(
+                "PROVIDER=openai needs a real OPENAI_API_KEY in .env "
+                "(it is empty or still the placeholder)."
+            )
         return OpenAIEmbedder(settings), OpenAILLM(settings)
     return FakeEmbedder(), FakeLLM()
 

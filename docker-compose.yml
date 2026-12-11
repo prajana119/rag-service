@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: rag
       POSTGRES_DB: rag
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -24,9 +24,10 @@ services:
       - .env
     environment:
       STORE: pgvector
+      DOCS_DIR: /srv/data/sample_policies
       DATABASE_URL: postgresql://rag:rag@db:5432/rag
     ports:
-      - "8000:8000"
+      - "8001:8000"
 
 volumes:
   pgdata:

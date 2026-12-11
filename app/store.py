@@ -69,6 +69,17 @@ class PgVectorStore:
                     embedding vector({dim}) NOT NULL
                 )"""
             )
+            row = conn.execute(
+                "SELECT format_type(atttypid, atttypmod) FROM pg_attribute "
+                "WHERE attrelid = 'chunks'::regclass AND attname = 'embedding'"
+            ).fetchone()
+            if row and row[0] != f"vector({dim})":
+                raise RuntimeError(
+                    f"The 'chunks' table holds {row[0]} embeddings but the current provider "
+                    f"produces {dim}-dim vectors. Embeddings from different models can't be "
+                    "mixed: drop the table (or the Docker volume: docker compose down -v) "
+                    "and re-ingest."
+                )
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS chunks_embedding_idx "
                 "ON chunks USING hnsw (embedding vector_cosine_ops)"
