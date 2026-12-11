@@ -38,6 +38,7 @@ def mk(src, n, text):
 
 
 def test_dimension_mismatch_gives_clear_error():
+    PgVectorStore(URL, DIM)  # make sure the table exists with the right size first
     with pytest.raises(RuntimeError, match="can't be mixed"):
         PgVectorStore(URL, DIM + 1)
 
